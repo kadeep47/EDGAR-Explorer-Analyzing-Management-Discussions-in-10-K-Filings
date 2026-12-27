@@ -20,3 +20,7 @@ R scripts that download 10-K filings from SEC EDGAR for S&P 500 companies (2011â
 3. Follow SEC EDGAR fair-access rules: a descriptive User-Agent and at most 10 requests per second.
 4. No new bulk downloads in git: files over 5 MB go to external storage with a script that rebuilds them.
 5. The default branch is `master`. Branch per change named `<type>/<YYYY-MM-DD>_master/<short-description>`, PR into `master`.
+
+## TODO
+
+`TODO.md` tracks this repo's feature and implementation work. Check it before starting work, and keep it current: every entry says why it is needed, when it is needed, and its timeline.

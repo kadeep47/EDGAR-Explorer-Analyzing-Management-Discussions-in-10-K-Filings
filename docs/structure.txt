@@ -1,12 +1,27 @@
-- project_name/
-    - data/
-        - filing_data/
-            - 10K_filings/            # Store downloaded 10-K filings here
-        - processed_data/             # Store processed data here
-    - code/
-        - data_collection/            # Code for downloading filings
-        - data_processing/            # Code for parsing and extracting data
-        - analysis/                   # Code for analyzing and visualizing data
-    - notebooks/                      # Jupyter notebooks for exploratory analysis
-    - docs/                           # Documentation, project reports, etc.
-    - README.md                       # Project overview, instructions, and details
+Current repository layout (updated 2026-12-29):
+
+EDGAR-Explorer-Analyzing-Management-Discussions-in-10-K-Filings/
+├── .env.example          # Environment variable template (SEC_USER_AGENT, overrides)
+├── .gitignore            # Ignores secrets, R artifacts, and future bulk data
+├── AGENTS.md             # Shared rules for AI agents
+├── CHANGELOG.md          # Dated changelog of repository changes
+├── CLAUDE.md             # Claude Code pointer to AGENTS.md
+├── GEMINI.md             # Gemini pointer to AGENTS.md
+├── LICENSE               # MIT License
+├── README.md             # Project overview, setup, and usage
+├── TODO.md               # Feature and implementation task tracking
+├── code/
+│   ├── edgar_helpers.r   # Shared download, validation, and rate-limit helpers
+│   ├── cik_year.r        # Sample CIK MD&A downloader (34088, 93410, 1163165)
+│   ├── DJI.r             # Dow Jones Industrial Average MD&A downloader
+│   ├── S&P_500.r         # S&P 500 MD&A downloader (reads constituent CIK CSV)
+│   └── possible_index.r  # Reference helper for major equity index price series
+├── data/
+│   ├── Edgar filings_full text/  # Pre-existing Form 10-K full-text filings
+│   ├── MD&A section text/        # Extracted Item 7 MD&A text files
+│   └── Master Indexes/           # Pre-existing EDGAR master index files
+└── docs/
+    ├── decisions.md      # Append-only decision log
+    ├── links.txt         # Reference package links
+    ├── prompts/          # Session prompt logs (redacted)
+    └── structure.txt     # This file

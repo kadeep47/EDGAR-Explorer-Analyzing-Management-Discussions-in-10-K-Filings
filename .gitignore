@@ -1,0 +1,25 @@
+# Secrets and local environment overrides
+.env
+.env.*
+!.env.example
+
+# R session and workspace artifacts
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Future bulk downloads and generated outputs (keep historical tracked files unchanged)
+data/processed/
+data/Edgar filings_full text/
+data/Master Indexes/
+*.rds
+*.Rda
+*.gz

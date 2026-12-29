@@ -1,27 +1,23 @@
-# S&P 500 Index: The S&P 500 is a widely followed index that measures the performance of 500 large-cap U.S. stocks.
-getSymbols("^GSPC" )  # Retrieves S&P 500 data
+# Reference script to retrieve major equity index price series via quantmod.
 
+source(file.path("code", "edgar_helpers.r"))
 
-# Dow Jones Industrial Average (DJIA): The DJIA is a price-weighted index that represents 30 large, publicly traded companies in the United States.
-getSymbols("^DJI" )  # Retrieves DJIA data
+INDEX_SYMBOLS <- c(
+  sp500 = "^GSPC",       # S&P 500 (500 large-cap U.S. stocks)
+  djia = "^DJI",         # Dow Jones Industrial Average (30 large U.S. stocks)
+  nasdaq = "^IXIC",      # NASDAQ Composite Index
+  russell2000 = "^RUT",  # Russell 2000 (small-cap U.S. stocks)
+  ftse100 = "^FTSE",     # FTSE 100 (London Stock Exchange)
+  nikkei225 = "^N225",   # Nikkei 225 (Tokyo Stock Exchange)
+  hang_seng = "^HSI"     # Hang Seng Index (Hong Kong Stock Exchange)
+)
 
+fetch_index_series <- function(symbols = INDEX_SYMBOLS, env = new.env(parent = emptyenv())) {
+  ensure_packages(c("quantmod"))
+  quantmod::getSymbols(unname(symbols), env = env, auto.assign = TRUE)
+  invisible(env)
+}
 
-# NASDAQ Composite Index: The NASDAQ Composite is an index that includes all stocks listed on the NASDAQ stock market, encompassing a wide range of industries.
-getSymbols("^IXIC" )  # Retrieves NASDAQ Composite data
-
-
-# Russell 2000 Index: The Russell 2000 is an index that measures the performance of 2,000 small-cap U.S. stocks.
-getSymbols("^RUT")  # Retrieves Russell 2000 data
-
-
-# FTSE 100 Index: The FTSE 100 is an index of the 100 largest companies listed on the London Stock Exchange by market capitalization.
-getSymbols("^FTSE" )  # Retrieves FTSE 100 data
-
-
-# Nikkei 225 Index: The Nikkei 225 is a stock market index that represents 225 large, publicly traded companies on the Tokyo Stock Exchange.
-getSymbols("^N225" )  # Retrieves Nikkei 225 data
-
-
-# Hang Seng Index: The Hang Seng is a benchmark stock market index that represents the 50 largest companies listed on the Hong Kong Stock Exchange.
-
-getSymbols("^HSI" )  # Retrieves Hang Seng data
+if (sys.nframe() == 0) {
+  fetch_index_series()
+}

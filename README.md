@@ -1,51 +1,76 @@
+# EDGAR Explorer: Analyzing Management Discussions in 10-K Filings
 
-## Retrieve 10-K Filings from Edgar Website
+R scripts for retrieving SEC EDGAR 10-K filings (2011–2022) and extracting Item 7 Management's Discussion and Analysis (MD&A) sections for text analysis.
 
-This project retrieves 10-K filings from the Edgar website for all the companies in the S&P 500 for the years 2011 to 2022. The code is written in R and uses the quantmod and edgar packages.
+## Repository Layout
+
+- `code/edgar_helpers.r` — shared helpers for package checks, SEC User-Agent loading, output directories, filename sanitization, and rate-limited MD&A downloads.
+- `code/cik_year.r` — downloads MD&A disclosures for the sample oil & gas CIKs (`34088`, `93410`, `1163165`) matching the existing data in `data/`.
+- `code/DJI.r` — downloads MD&A disclosures for Dow Jones Industrial Average components (requires a `dowjones` package providing `dji_components()` with a `cik` column).
+- `code/S&P_500.r` — downloads MD&A disclosures for S&P 500 companies from a CSV of constituent CIKs (`SP500_CIK_FILE`, defaulting to `data/sp500_ciks.csv`).
+- `code/possible_index.r` — reference helper to fetch major equity index price series via `quantmod`.
+- `data/` — pre-existing historical EDGAR data committed when the repo was created (`Master Indexes/`, `Edgar filings_full text/`, and `MD&A section text/`).
+- `docs/` — reference links, directory layout, `decisions.md`, and session prompt logs under `docs/prompts/`.
 
 ## Getting Started
-To get started, clone this repository to your local machine. Then, install the quantmod and edgar packages.
 
+1. Clone the repository and install the required R packages:
+
+```r
+install.packages(c("edgar", "quantmod"))
 ```
 
-install.packages("quantmod")
-install.packages("edgar")
+2. Set a descriptive SEC EDGAR User-Agent (required by SEC fair-access rules; see `.env.example`):
 
+```bash
+export SEC_USER_AGENT="EDGARExplorer you@example.com"
 ```
 
-source("retrieve_10k_filings.R")
+3. Run a script from the repository root:
 
-This will download the 10-K filings for all the companies in the S&P 500 for the years 20XX to 20XX and save them to a file called cik_year.rds, where cik is the company's CIK number and year is the year of the filing.
+```bash
+Rscript code/cik_year.r
+```
 
+For S&P 500 runs, supply a CSV containing a `cik` column:
 
-## Data
-The data is stored in a file called cik_year.rds. This file is a compressed R data file and can be loaded into R using the loadRDS() function.
+```bash
+export SP500_CIK_FILE="path/to/sp500_ciks.csv"
+Rscript code/S&P_500.r
+```
 
+Optional: set `EDGAR_OUTPUT_DIR` to override the default output folder under `data/processed/`.
 
-## Analysis
-The data can be analyzed using a variety of R packages. For example, the dplyr package can be used to clean and transform the data, and the ggplot2 package can be used to visualize the data.
+## Reading Saved Data
+
+- TSV outputs (`.txt`) written by `cik_year.r` and `DJI.r` can be loaded with `read.delim(...)`.
+- RDS outputs (`.rds`) written by `S&P_500.r` can be loaded with `readRDS(...)`.
+
+## SEC EDGAR Fair-Access & Data Hygiene
+
+- Always identify requests with a real `SEC_USER_AGENT` (`AppName contact@domain.com`) and respect SEC's 10 requests/second limit (`edgar_helpers.r` pauses `0.15s` between iterations).
+- Do not commit new bulk downloads, `.env` files, or files over 5 MB; `.gitignore` excludes `data/processed/`, future bulk data files, `*.rds`, `*.Rda`, and `*.gz`.
+
+## Known Limitations
+
+- `code/DJI.r` depends on a `dowjones::dji_components()` helper that is not on standard CRAN; provide an equivalent data source if unavailable.
+- Pre-existing bulk files under `data/Edgar filings_full text/` and `data/Master Indexes/` remain tracked from initial commits; moving them to external storage is tracked in `TODO.md`.
 
 ## Future Work
-Expand the data set to include more companies filing 10-Ks with the SEC.
-Update the data set to include more recent filings for up-to-date analysis.
-Improve the data cleaning process using advanced techniques such as natural language processing (NLP).
-Develop new analysis methods using advanced statistical and machine learning techniques.
-These future work points aim to enhance the project by including a wider range of companies, capturing more recent data, improving data quality through advanced cleaning techniques, and applying advanced analysis methods. These improvements will help gain a deeper understanding of changing strategies, market share, and customer-centric improvements made by companies.
 
+- Supply a maintained S&P 500 / DJIA constituent CIK list script instead of manual CSVs.
+- Extend coverage beyond 2022 filings.
+- Add NLP cleaning, sentiment, and topic-modeling analysis scripts for extracted MD&A text.
 
 ## Contributing
-If you would like to contribute to this project, please fork the repository and submit a pull request.
 
+Fork the repository, branch from `master`, and open a pull request.
 
 ## License
-This project is licensed under the MIT License.
 
+This project is licensed under the MIT License — see [LICENSE](LICENSE).
 
 ## Acknowledgments
-This project utilizes the following open-source libraries and resources:
 
-# [edgarWebR](https://github.com/mwaldstein/edgarWebR) 
-An R package for interacting with the SEC's EDGAR filing search and retrieval system.
-
-# [edgar](https://github.com/Gunratan/edgar) 
-A tool for the U.S. SEC EDGAR retrieval and parsing of corporate filings.
+- [edgarWebR](https://github.com/mwaldstein/edgarWebR) — R package for interacting with the SEC's EDGAR filing search and retrieval system.
+- [edgar](https://github.com/Gunratan/edgar) — R tool for U.S. SEC EDGAR retrieval and parsing of corporate filings.
